@@ -38,7 +38,7 @@ class Station(Node):
         self.create_subscription(
             String, "/mission/events", lambda m: self.logs.append(m.data), 100
         )
-        self.clients = {
+        self.service_clients = {
             a: self.create_client(Trigger, "/mission/" + a) for a in ACTIONS
         }
 
@@ -74,7 +74,7 @@ class Station(Node):
         }
 
     async def command(self, action):
-        client = self.clients[action]
+        client = self.service_clients[action]
         if not client.service_is_ready():
             return False, "Mission service offline"
         future = client.call_async(Trigger.Request())

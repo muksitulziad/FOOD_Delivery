@@ -14,6 +14,24 @@ PACKAGES = {p.parent.name: p.parent for p in ROOT.glob("src/*/package.xml")}
 
 
 class PackagingTests(unittest.TestCase):
+    @unittest.skipUnless(
+        importlib.util.find_spec("rclpy"), "Requires sourced ROS 2 workspace"
+    )
+    def test_dashboard_registers_mission_clients(self):
+        import rclpy
+        from drone_dashboard.api import ACTIONS
+        from drone_dashboard.node import Station
+
+        rclpy.init()
+        self.addCleanup(rclpy.try_shutdown)
+        station = Station()
+        self.addCleanup(station.destroy_node)
+        self.assertEqual(set(station.service_clients), set(ACTIONS))
+        self.assertEqual(
+            {client.srv_name for client in station.clients},
+            {"/mission/" + action for action in ACTIONS},
+        )
+
     def test_manifests(self):
         self.assertEqual(len(PACKAGES), 9)
         for name, p in PACKAGES.items():
