@@ -1,5 +1,6 @@
 """Own one local Gazebo/PX4 session. A grounded reset rebuilds all processes."""
 
+import math
 import os
 import signal
 import subprocess
@@ -13,6 +14,70 @@ from threading import Event
 import yaml
 
 stop = Event()
+
+
+def offset_xy(element):
+    pose = element.find("pose")
+    if pose is None:
+        return 0.0, 0.0
+    x, y, _, roll, pitch, yaw = map(float, pose.text.split())
+    if pose.attrib or any((roll, pitch, yaw)):
+        raise ValueError(
+            "District clearance requires unrotated, parent-relative geometry"
+        )
+    return x, y
+
+
+def check_district_route(world, models, cfg):
+    """Project the shipped district's primitive collision shapes onto the route plane."""
+    triangle = [cfg[key] for key in ("home", "restaurant", "customer")]
+    limit = cfg["world_size"] / 2 - 2  # same horizontal boundary as inside_fence
+    if any(not math.isfinite(v) or abs(v) > limit for point in triangle for v in point):
+        raise ValueError("Delivery station outside the district geofence")
+    axes = [(1, 0), (0, 1)]
+    for a, b in zip(triangle, triangle[1:] + triangle[:1]):
+        axes.append((a[1] - b[1], b[0] - a[0]))
+    objects = [
+        (m, (0, 0), m.get("name"))
+        for m in world.findall("model")
+        if m.get("name") != "ground"
+    ]
+    for item in world.findall("include"):
+        directory = models / item.findtext("uri").removeprefix("model://")
+        filename = ET.parse(directory / "model.config").findtext("sdf")
+        model = ET.parse(directory / filename).find("model")
+        objects.append((model, offset_xy(item), item.findtext("name")))
+    for model, (ox, oy), name in objects:
+        if model.find("model") is not None or model.find("include") is not None:
+            raise ValueError(
+                f"Nested district obstacle requires a clearance model: {name}"
+            )
+        mx, my = offset_xy(model)
+        for link in model.findall("link"):
+            lx, ly = offset_xy(link)
+            for shape in link.findall("collision"):
+                sx, sy = offset_xy(shape)
+                x, y = ox + mx + lx + sx, oy + my + ly + sy
+                size = shape.findtext("geometry/box/size")
+                radius = shape.findtext("geometry/cylinder/radius")
+                if size is not None:
+                    width, depth, _ = map(float, size.split())
+                    rx, ry = width / 2, depth / 2
+                elif radius is not None:
+                    rx = ry = float(radius)
+                else:
+                    raise ValueError(f"Unsupported district collision shape: {name}")
+                for nx, ny in axes:
+                    projection = [px * nx + py * ny for px, py in triangle]
+                    center = nx * x + ny * y
+                    half = abs(nx) * (rx + 3) + abs(ny) * (ry + 3)
+                    if (
+                        max(projection) < center - half
+                        or min(projection) > center + half
+                    ):
+                        break
+                else:
+                    raise ValueError(f"Delivery route violates 3 m clearance at {name}")
 
 
 def prepare_world(source, dest, cfg):
@@ -37,6 +102,8 @@ def prepare_world(source, dest, cfg):
         if key:
             x, y = cfg[key]
             include.find("pose").text = f"{x} {y} 0 0 0 0"
+    if cfg["world"] == "district":
+        check_district_route(world, source.parent.parent / "models", cfg)
     tree.write(dest, encoding="utf-8", xml_declaration=True)
 
 

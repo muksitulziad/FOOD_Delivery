@@ -121,6 +121,27 @@ class MissionTests(unittest.TestCase):
         self.assertTrue(arrived((0, 0, 0), (0, 0, 0.5), 0.5))
         self.assertFalse(arrived((0, 0, 0), (0, 0, 0.51), 0.5))
 
+    def test_home_touchdown_at_battery_thresholds(self):
+        for power in (self.cfg["low_percent"], self.cfg["critical_percent"]):
+            with self.subTest(power=power):
+                m, f = (
+                    Mission(self.cfg),
+                    Flight(connected=True, healthy=True, landed=True, armed=True),
+                )
+                m.package = "delivered"
+                m.enter("LAND_AT_CHARGING_PAD", 0)
+                m.command("land")
+                f.accepted = m.key
+                m.tick(f, power, False, 1)
+                self.assertEqual(m.state, "DISARM")
+                f.armed = False
+                m.tick(f, power, False, 2)
+                self.assertEqual(m.deliveries, 0)
+                m.tick(f, power, True, 3)
+                self.assertEqual(
+                    (m.state, m.deliveries, m.notification), ("CHARGING", 1, POPUP)
+                )
+
     def test_touchdown_outside_zone(self):
         self.m.enter("LAND_AT_RESTAURANT", 1)
         self.m.tick(self.f, 80, False, 1)

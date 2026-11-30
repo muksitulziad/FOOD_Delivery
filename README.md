@@ -35,7 +35,7 @@ cp src/drone_navigation/config/delivery.yaml delivery.local.yaml
 bash scripts/run_headless.sh config:="$PWD/delivery.local.yaml"
 ```
 
-Coordinates are metres east and north of the map origin. The mission flies at 12 m by default. The 100 m district has a 3 m tested clearance margin around the full route triangle. Recheck clearance against buildings and trees after changing destinations or world geometry. The world size changes the ground footprint and geofence. Physics rate changes the step size. No camera or dynamic obstacle avoidance is configured.
+Coordinates are metres east and north of the map origin. The mission flies at 12 m by default. The 100 m district has a 3 m tested clearance margin around the full route triangle. Launch checks the configured district route and direct returns against the district collision geometry before spawning processes. Custom worlds require their own clearance validation. The world size changes the ground footprint and geofence. Physics rate changes the step size. No camera or dynamic obstacle avoidance is configured.
 
 For another browser on the same trusted LAN, set `dashboard_host` to the Jetson LAN address in the YAML and open that address on the configured port. The backend defaults to loopback. ROS discovery and simulated flight control stay local. Application-level charging and pickup/delivery are simulated bookkeeping. The X500 dynamics do not change when the package flag changes.
 
@@ -77,6 +77,6 @@ For an existing checkout with an older dashboard environment, run the following 
 
 ```bash
 source scripts/env.sh
-python -m pip install -r scripts/dashboard-requirements.txt
+python -m pip install -r scripts/runtime-requirements.txt
 bash scripts/check_dependencies.sh
 ```

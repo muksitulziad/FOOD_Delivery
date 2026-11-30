@@ -81,6 +81,12 @@ class PackagingTests(unittest.TestCase):
                 i for i in world.findall("include") if i.findtext("name") == "home"
             )
             self.assertEqual(pad.findtext("pose"), "1 2 0 0 0 0")
+            cfg["restaurant"] = [39, 0]
+            with self.assertRaisesRegex(ValueError, "clearance"):
+                writer(source, dest, cfg)
+            cfg["restaurant"] = [100, 0]
+            with self.assertRaisesRegex(ValueError, "geofence"):
+                writer(source, dest, cfg)
 
     @unittest.skipUnless(
         importlib.util.find_spec("rclpy"), "Requires sourced ROS 2 workspace"

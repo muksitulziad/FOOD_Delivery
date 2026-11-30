@@ -130,12 +130,15 @@ class Mission:
             self.command("land")
             return
         if s not in {"SAFE_LAND", "CHARGING"}:
+            home_touchdown = (
+                s in {"LAND_AT_CHARGING_PAD", "DISARM"} and f.landed and self.home(f)
+            )
             fault = next(
                 (
                     reason
                     for condition, reason in [
                         (
-                            battery <= c["critical_percent"],
+                            battery <= c["critical_percent"] and not home_touchdown,
                             "Critical simulated battery",
                         ),
                         (not inside_fence(f.position, c), "Geofence exceeded"),
@@ -151,7 +154,7 @@ class Mission:
                 self.events.append(fault)
                 self.recover(False, f, now)
                 return
-            if battery <= c["low_percent"] and not self.recovery:
+            if battery <= c["low_percent"] and not self.recovery and not home_touchdown:
                 self.events.append("Low simulated battery")
                 self.recover(not self.home(f) or (f.armed and not f.landed), f, now)
                 return
