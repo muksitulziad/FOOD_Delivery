@@ -1,0 +1,16 @@
+build/
+install/
+log/
+.venv/
+.vendor/
+.test-deps/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+*.ulg
+*.tmp
+.DS_Store
+.acceptance/
+.ruff_cache/
+delivery.local.yaml

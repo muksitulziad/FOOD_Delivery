@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>drone_bringup</name>
+  <version>0.1.0</version>
+  <description>Local food delivery simulation bringup</description>
+  <maintainer email="maintainers@example.org">Delivery simulation maintainers</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>drone_dashboard</exec_depend>
+  <exec_depend>drone_mission</exec_depend>
+  <exec_depend>drone_control</exec_depend>
+  <exec_depend>drone_battery</exec_depend>
+  <exec_depend>drone_simulation</exec_depend>
+  <exec_depend>drone_description</exec_depend>
+  <exec_depend>drone_navigation</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

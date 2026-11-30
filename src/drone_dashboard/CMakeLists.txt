@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.8)
+project(drone_dashboard)
+find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
+ament_python_install_package(drone_dashboard)
+install(DIRECTORY static DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/node DESTINATION lib/${PROJECT_NAME})
+ament_package()

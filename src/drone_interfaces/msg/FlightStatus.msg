@@ -1,0 +1,9 @@
+bool connected
+bool healthy
+bool armed
+bool landed
+bool offboard
+float64[3] position
+float64[3] velocity
+string accepted
+string rejected

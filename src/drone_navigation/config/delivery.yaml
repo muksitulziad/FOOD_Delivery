@@ -1,0 +1,22 @@
+home: [0, 0]
+restaurant: [30, 0]
+customer: [30, 30]
+flight_altitude: 12
+maximum_speed: 3
+position_tolerance: 0.8
+charging_radius: 1.5
+world_size: 100
+ceiling: 22
+mission_timeout: 360
+telemetry_timeout: 3
+interaction_delay: 3
+discharge_per_second: 0.14
+charge_per_second: 1.5
+low_percent: 25
+critical_percent: 12
+model: x500
+airframe: 4001
+world: district
+update_rate: 250
+dashboard_host: 127.0.0.1
+dashboard_port: 8080

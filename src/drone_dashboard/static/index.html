@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Delivery flight station</title>
+  <link rel="stylesheet" href="/static/station.css">
+  <script defer src="/static/station.js"></script>
+</head>
+<body>
+  <header class="top"><div class="frame mast">
+    <h1><span class="mark" aria-hidden="true">✣</span> Delivery flight station</h1>
+    <span class="environment">Local simulation</span>
+  </div></header>
+  <main class="frame">
+    <div class="title"><h2>Mission overview</h2><span class="connection" id="connection" role="status">Connecting</span></div>
+    <div class="layout">
+      <section class="panel map-panel" aria-labelledby="map-title">
+        <div class="panel-head"><h3 id="map-title">Mission map</h3><span class="unit">Local ENU · metres</span></div>
+        <div class="map"><canvas id="map" role="img" aria-label="Local mission map"></canvas><p id="map-empty">Waiting for map coordinates</p></div>
+        <ul class="legend"><li><i class="home"></i>Home pad</li><li><i class="restaurant"></i>Restaurant</li><li><i class="customer"></i>Customer</li><li><i class="drone"></i>Drone</li></ul>
+      </section>
+      <section class="panel flight" aria-labelledby="flight-title">
+        <div class="panel-head"><h3 id="flight-title">Flight telemetry</h3></div>
+        <dl class="metrics">
+          <div><dt>Altitude</dt><dd><span id="altitude">—</span> <small>m</small></dd></div>
+          <div><dt>Speed</dt><dd><span id="speed">—</span> <small>m/s</small></dd></div>
+          <div><dt>Battery</dt><dd><span id="battery">—</span> <small>%</small></dd></div>
+          <div><dt>Deliveries</dt><dd id="deliveries">—</dd></div>
+        </dl>
+        <dl class="details">
+          <div><dt>Position E / N / U</dt><dd id="position">—</dd></div>
+          <div><dt>Package</dt><dd id="package">—</dd></div>
+          <div><dt>Simulated charging</dt><dd id="charging">—</dd></div>
+        </dl>
+      </section>
+      <section class="panel mission" aria-labelledby="control-title">
+        <div class="panel-head"><h3 id="control-title">Mission control</h3><span id="progress-value" class="unit">—</span></div>
+        <p id="state" aria-live="polite">Awaiting mission state</p>
+        <progress max="100" id="progress" aria-label="Mission progress"></progress>
+        <div class="actions">
+          <button type="button" data-command="start" class="primary" disabled>Start delivery</button>
+          <button type="button" data-command="return_home" disabled>Return to home</button>
+          <button type="button" data-command="abort" class="danger" disabled>Abort mission</button>
+          <button type="button" data-command="reset" disabled>Reset simulation</button>
+        </div>
+        <p id="result" role="status" hidden></p>
+      </section>
+      <section class="panel events" aria-labelledby="events-title">
+        <div class="panel-head"><h3 id="events-title">Mission log</h3></div>
+        <ol id="logs" tabindex="0" aria-label="Mission events, newest first"></ol>
+        <p id="no-logs">Waiting for mission events</p>
+      </section>
+    </div>
+  </main>
+  <aside id="notification" aria-live="polite" hidden><span id="notice-text"></span><button type="button" id="dismiss" aria-label="Dismiss notification">×</button></aside>
+</body>
+</html>

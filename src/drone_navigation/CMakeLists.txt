@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.8)
+project(drone_navigation)
+find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
+ament_python_install_package(drone_navigation)
+install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
+ament_package()

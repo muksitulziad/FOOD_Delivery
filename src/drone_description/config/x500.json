@@ -1,0 +1,10 @@
+{
+  "px4_tag": "v1.15.4",
+  "px4_commit": "99c40407ffd7ac184e2d7b4b293f36f10fe561ef",
+  "models_commit": "d754381a1cecdd7f17050acd72bf5bf1327bced6",
+  "model": "x500",
+  "includes": ["x500_base"],
+  "airframe": 4001,
+  "model_author": "Benjamin Perseghetti",
+  "license": "BSD-3-Clause"
+}

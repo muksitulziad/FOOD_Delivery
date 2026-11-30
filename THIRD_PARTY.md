@@ -1,0 +1,7 @@
+# Third-party notices
+
+PX4 SITL is fetched at v1.15.4 from PX4/PX4-Autopilot. Its source and compiled distributions are governed by the upstream BSD 3-Clause license and applicable subcomponent notices. The downloader keeps the source repository and its license alongside the local build. [PX4 license](https://github.com/PX4/PX4-Autopilot/blob/v1.15.4/LICENSE)
+
+The official X500 model and x500_base meshes, sensors and flight dynamics are downloaded from PX4/PX4-gazebo-models commit `d754381a1cecdd7f17050acd72bf5bf1327bced6`. Its model metadata credits Benjamin Perseghetti. The repository declares BSD 3-Clause, copyright 2022 PX4 Autopilot for Drones. Keep upstream notices and any asset-specific attribution when redistributing model files. The checkout contains its license in `.vendor/PX4-Autopilot/Tools/simulation/gz/LICENSE`. [Model metadata](https://github.com/PX4/PX4-gazebo-models/blob/d754381a1cecdd7f17050acd72bf5bf1327bced6/models/x500/model.config) · [Pinned model license](https://github.com/PX4/PX4-gazebo-models/blob/d754381a1cecdd7f17050acd72bf5bf1327bced6/LICENSE)
+
+ROS 2, Gazebo Harmonic, pymavlink, FastAPI, Uvicorn, WebSockets and build dependencies are installed separately under their own licenses. For Debian packages consult `/usr/share/doc/<package>/copyright`. Python packages expose license information in the installed package metadata. [pymavlink release](https://pypi.org/project/pymavlink/2.4.49/) · [Ubuntu FastAPI package](https://packages.ubuntu.com/jammy/python3-fastapi)

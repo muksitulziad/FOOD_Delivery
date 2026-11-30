@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.8)
+project(drone_control)
+find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
+ament_python_install_package(drone_control)
+install(PROGRAMS scripts/node DESTINATION lib/${PROJECT_NAME})
+ament_package()

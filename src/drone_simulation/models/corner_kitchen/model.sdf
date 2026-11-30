@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="corner_kitchen">
+    <static>true</static>
+    <link name="structure">
+      <collision name="walls"><pose>0 0 2.5 0 0 0</pose><geometry><box><size>9 7 5</size></box></geometry></collision>
+      <visual name="walls"><pose>0 0 2.5 0 0 0</pose><geometry><box><size>9 7 5</size></box></geometry><material><ambient>0.73 0.67 0.54 1</ambient><diffuse>0.73 0.67 0.54 1</diffuse></material></visual>
+      <collision name="parapet"><pose>0 0 5.11 0 0 0</pose><geometry><box><size>9 7 0.22</size></box></geometry></collision>
+      <visual name="parapet"><pose>0 0 5.11 0 0 0</pose><geometry><box><size>9 7 0.22</size></box></geometry><material><ambient>0.83 0.31 0.18 1</ambient><diffuse>0.83 0.31 0.18 1</diffuse></material></visual>
+      <visual name="entrance"><pose>0 -3.52 1.05 0 0 0</pose><geometry><box><size>1.3 0.04 2.1</size></box></geometry><material><ambient>0.17 0.22 0.24 1</ambient><diffuse>0.17 0.22 0.24 1</diffuse></material></visual>
+      <collision name="canopy"><pose>0 -3.9 2.3 0 0 0</pose><geometry><box><size>7.6499999999999995 0.8 0.24</size></box></geometry></collision>
+      <visual name="canopy"><pose>0 -3.9 2.3 0 0 0</pose><geometry><box><size>7.6499999999999995 0.8 0.24</size></box></geometry><material><ambient>0.83 0.31 0.18 1</ambient><diffuse>0.83 0.31 0.18 1</diffuse></material></visual>
+      <visual name="front_windows_0"><pose>0 -3.525 3.3 0 0 0</pose><geometry><box><size>7.47 0.05 1.1</size></box></geometry><material><ambient>0.24 0.45 0.5 1</ambient><diffuse>0.24 0.45 0.5 1</diffuse></material></visual>
+      <visual name="side_windows_0"><pose>4.525 0 3.3 0 0 0</pose><geometry><box><size>0.05 5.6000000000000005 1.1</size></box></geometry><material><ambient>0.24 0.45 0.5 1</ambient><diffuse>0.24 0.45 0.5 1</diffuse></material></visual>
+    </link>
+  </model>
+</sdf>
