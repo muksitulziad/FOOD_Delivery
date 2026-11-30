@@ -71,6 +71,12 @@ For a remote Jetson using the default binding, run `ssh -N -L 8080:127.0.0.1:808
 
 ## Verification status
 
-The Windows development run exercises the complete mission sequence with scripted flight feedback, geometric clearance, charging interlocks, fault handling, API routes, WebSocket snapshots, UDP transport filtering, manifest structure and Python syntax. Native ROS package imports, Linux socket-owner checks, the Jetson build, Gazebo/PX4 flight, browser acceptance and resource measurements require a Linux target. No physical aircraft connection is implemented.
+On an Orin Nano 8 GB running Ubuntu 22.04, ROS 2 Humble and Gazebo Sim 8.15, the dashboard package built and all 21 tests in the target run passed. Chrome started a delivery over a loopback SSH tunnel. Live telemetry confirmed pickup at the restaurant, delivery at the customer and the return to the home pad. The last recorded state was LAND_AT_CHARGING_PAD. The final disarm, charging popup, full charge and camera visibility after the GUI startup change still need live verification.
 
-Local results: 16 tests passed and two target-only tests were skipped. All eight shell scripts passed Bash syntax checks. Chrome rendered the offline dashboard with all four command buttons disabled. The local API and transport tests used Python 3.14 with FastAPI 0.165 and pymavlink 2.4.50. The Jetson setup selects the Jammy Python stack and pymavlink 2.4.49.
+For an existing checkout with an older dashboard environment, run the following from the repository root before restarting:
+
+```bash
+source scripts/env.sh
+python -m pip install -r scripts/dashboard-requirements.txt
+bash scripts/check_dependencies.sh
+```

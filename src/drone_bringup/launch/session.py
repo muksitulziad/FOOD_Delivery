@@ -60,6 +60,31 @@ def terminate(children):
         child.wait()
 
 
+def wait_for_model(name, env, children):
+    deadline = time.monotonic() + 60
+    while not stop.is_set() and time.monotonic() < deadline:
+        for child in children:
+            if child.poll() is not None:
+                raise RuntimeError(f"{child.args[0]} exited before {name} spawned")
+        try:
+            result = subprocess.run(
+                ["gz", "model", "--list"],
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            continue
+        if any(line.strip() == f"- {name}" for line in result.stdout.splitlines()):
+            return True
+        stop.wait(0.5)
+    if not stop.is_set():
+        raise RuntimeError(f"Gazebo did not report the expected model {name}")
+    return False
+
+
 def run(config_path, gui, runtime):
     from ament_index_python.packages import (
         get_package_prefix,
@@ -103,6 +128,10 @@ def run(config_path, gui, runtime):
     children = []
     try:
         for command in commands:
+            if command == ["gz", "sim", "-g"] and not wait_for_model(
+                cfg["model"] + "_0", env, children
+            ):
+                return False
             child = subprocess.Popen(
                 command, cwd=runtime, env=env, start_new_session=True
             )

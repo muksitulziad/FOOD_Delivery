@@ -2,19 +2,37 @@ import asyncio
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import Response
 
 ACTIONS = ("start", "abort", "return_home", "reset")
 
 
 def create_app(backend, static):
     app = FastAPI(title="Delivery station")
-    app.mount("/static", StaticFiles(directory=str(static)), name="static")
+    # ament's symlink install links each packaged file back to the source tree.
+    # Read the three known assets once, before accepting HTTP connections.
+    assets = {
+        name: ((static / name).read_bytes(), media_type)
+        for name, media_type in (
+            ("index.html", "text/html"),
+            ("station.css", "text/css"),
+            ("station.js", "application/javascript"),
+        )
+    }
+
+    def asset(name):
+        content, media_type = assets[name]
+        return Response(content=content, media_type=media_type)
 
     @app.get("/")
     async def index():
-        return FileResponse(str(static / "index.html"))
+        return asset("index.html")
+
+    @app.api_route("/static/{name}", methods=["GET", "HEAD"])
+    async def static_asset(name: str):
+        if name not in assets:
+            raise HTTPException(404, "Unknown dashboard asset")
+        return asset(name)
 
     @app.get("/api/status")
     async def status():

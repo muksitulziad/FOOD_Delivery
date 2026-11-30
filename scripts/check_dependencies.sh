@@ -14,11 +14,18 @@ command -v ros2 >/dev/null
 if [[ "${1:-}" == --host ]]; then exit 0; fi
 for program in git cmake ninja colcon gz; do command -v "$program" || exit 1; done
 gz sim --versions | grep -E '(^|[^0-9])8\.[0-9]' || { echo "Gazebo Sim 8 (Harmonic) is required." >&2; exit 1; }
-python3 - <<'PY'
+python3 - "$root/scripts/dashboard-requirements.txt" <<'PY'
 from importlib.metadata import version
+from pathlib import Path
+import sys
 import fastapi, rclpy, uvicorn, websockets, yaml
 from pymavlink import mavutil
 assert version("pymavlink") == "2.4.49"
+for pin in Path(sys.argv[1]).read_text().splitlines():
+    package, expected = pin.split("==")
+    actual = version(package)
+    if actual != expected:
+        sys.exit(f"{package} is {actual}, expected {expected}. Source scripts/env.sh and run python -m pip install -r scripts/dashboard-requirements.txt")
 print("ROS, dashboard and MAVLink imports passed")
 PY
 for asset in x500 x500_base; do

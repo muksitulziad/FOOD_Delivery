@@ -1,6 +1,7 @@
 import asyncio
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -25,8 +26,13 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
 
     async def request(self, method, path, headers=()):
         result = []
+        body_received = False
 
         async def receive():
+            nonlocal body_received
+            if body_received:
+                await asyncio.Future()
+            body_received = True
             return {"type": "http.request", "body": b"", "more_body": False}
 
         async def send(msg):
@@ -35,6 +41,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         await self.app(
             {
                 "type": "http",
+                "asgi": {"version": "3.0", "spec_version": "2.4"},
                 "method": method,
                 "path": path,
                 "scheme": "http",
@@ -65,6 +72,32 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             )[0],
             403,
         )
+
+    async def test_dashboard_files(self):
+        for url, name in (
+            ("/", "index.html"),
+            ("/static/station.css", "station.css"),
+            ("/static/station.js", "station.js"),
+        ):
+            with self.subTest(url=url):
+                code, body = await self.request("GET", url)
+                self.assertEqual(code, 200)
+                self.assertEqual(body, (PACKAGE / "static" / name).read_bytes())
+
+    async def test_dashboard_files_in_symlink_install(self):
+        with tempfile.TemporaryDirectory() as directory:
+            installed = Path(directory)
+            for source in (PACKAGE / "static").iterdir():
+                try:
+                    (installed / source.name).symlink_to(source)
+                except PermissionError:
+                    self.skipTest("Creating file symlinks requires OS permission")
+                except OSError as exc:
+                    if getattr(exc, "winerror", None) == 1314:
+                        self.skipTest("Creating file symlinks requires OS permission")
+                    raise
+            self.app = create_app(Backend(), installed)
+            await self.test_dashboard_files()
 
     async def test_websocket_snapshot(self):
         messages = []

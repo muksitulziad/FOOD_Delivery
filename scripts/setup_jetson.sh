@@ -36,6 +36,7 @@ if [[ ! -e .venv ]]; then /usr/bin/python3 -m venv --system-site-packages .venv;
 grep -Eq '^include-system-site-packages = true$' .venv/pyvenv.cfg || { echo "Existing .venv needs system site packages for ROS Humble." >&2; exit 1; }
 bash scripts/download_model.sh
 source scripts/env.sh
+python -m pip install -r scripts/dashboard-requirements.txt
 # PX4's SITL generators and ULog tooling. Keep builds within Jammy's Python and NumPy ABI.
 python -m pip install 'pymavlink==2.4.49' 'empy==3.3.4' 'kconfiglib==14.1.0' 'pyros-genmsg==0.5.8' \
   'nunavut==2.3.1' 'pyulog==1.1.0' 'numpy<2' cerberus future pkgconfig pyserial toml

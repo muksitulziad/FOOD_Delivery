@@ -1,0 +1,5 @@
+fastapi==0.115.14
+starlette==0.46.2
+pydantic==1.10.27
+uvicorn==0.34.3
+websockets==13.1

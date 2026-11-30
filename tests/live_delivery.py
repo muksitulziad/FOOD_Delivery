@@ -8,9 +8,9 @@ from time import monotonic
 from playwright.sync_api import expect, sync_playwright
 
 
-def verify(url, timeout):
+def verify(url, timeout, channel=None):
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(channel=channel)
         page = browser.new_page()
         samples = []
 
@@ -89,5 +89,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("url", nargs="?", default="http://127.0.0.1:8080")
     parser.add_argument("--timeout", type=int, default=420)
+    parser.add_argument(
+        "--channel", help="Installed browser channel, for example chrome"
+    )
     args = parser.parse_args()
-    verify(args.url, args.timeout)
+    verify(args.url, args.timeout, args.channel)
